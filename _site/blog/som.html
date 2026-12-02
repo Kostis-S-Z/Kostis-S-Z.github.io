@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Self-Organising Feature Maps · Kostis Saitas Zarkias</title>
+    <meta name="description" content="Senior AI Research Engineer">
+    <link rel="stylesheet" href="/assets/css/style.css">
+  </head>
+  <body class="">
+    <div class="plane" aria-hidden="true">
+      <div class="plane-3d">
+        <svg viewBox="0 0 150 80" xmlns="http://www.w3.org/2000/svg">
+          <!-- paper: one white silhouette, nose at top right -->
+          <path class="w-paper" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+          <!-- folds: nose to each wing root, and the keel's inner edge -->
+          <path class="w-edge" d="M142.2,2 L43.4,46.2 M142.2,2 L55.8,57.1 L50.1,77.4 M55.8,57.1 L69.4,64.4" />
+          <!-- outline -->
+          <path class="w-edge" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+        </svg>
+      </div>
+      <div class="plane-shadow"></div>
+    </div>
+
+    <main class="page">
+      <div style="text-align: right"> <i> Analysis Scale: 2 </i> </div>
+
+<h2 id="a-few-notes-on-unsupervised-learning">A few notes on unsupervised learning</h2>
+
+<p>The goal is to <strong>find similarities between inputs</strong>. We cant do regression since we dont know the target but maybe in some cases we can do classification through clustering.</p>
+
+<ul>
+  <li>
+    <p>Supervised learning is driven by the error. But when we dont have a target we cannot calculate an error and drive the learning directly from it. Additionally, supervised learning is task specific. Meaning it learns by specific datasets which it tries to minimize the error.</p>
+  </li>
+  <li>
+    <p>Unsupervised learning is more broad in the sense that it is usually about correlating the input space with the weight space.</p>
+  </li>
+</ul>
+
+<h3 id="a-very-simple-but-popular-approach-k-means">A very simple but popular approach: <em>k-means</em></h3>
+
+<h4 id="motivation-for-k-means">Motivation for k-means</h4>
+
+<ul>
+  <li>
+    <p><strong><em>Noise reduction</em></strong>: If the data are corrupted or have a lot noise, by finding the correct clusters we can identify the noise and remove it. Although be careful, since the mean average, which is a crucial part of k-means, is very <strong>sensitive to outliers</strong>. To tackle this instead of the mean, we can use the <strong><em>median</em></strong>, which is much more effective when dealing with noise, but also a lot more computationally heavy.</p>
+  </li>
+  <li>
+    <p><strong><em>Data compression</em></strong>: Find cluster centres in order to reduce the number of datapoints that we send.</p>
+  </li>
+</ul>
+
+<h4 id="the-algorithm">The algorithm:</h4>
+
+<p>Given a dataset we want to divide it into k categories / clusters. The goal is to adjust the value of each k centre  so it represents best each cluster. The problem is we dont know where the clusters are (there are no labels) and we certainly do not know where their middle is. This is what we want to find out.  Compute the mean point (μ) of each cluster and put the centre there.</p>
+
+<ul>
+  <li>
+    <p><strong><em>Distance measure</em></strong>: Usually we use the Euclidean distance to measure distance between points.</p>
+  </li>
+  <li>
+    <p><strong><em>Mean average</em></strong>: If we have the distance between two points then its easy to compute their central point which is the mean average, when we are in a Euclidean space. When the space isnt Euclidean different measures are needed.</p>
+  </li>
+</ul>
+
+<p><em>Minimising the euclidean distance isnt that different than trying to minimise the sum-of-squares error then.</em></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>We randomly place in the space the cluster centres.
+
+Until convergence:
+    For each datapoint:
+        Compute the distance to each cluster centre
+        Assign the datapoint to the closest cluster centre
+    
+    For each cluster centre:
+        Calculate the mean of the points that have been assigned to that cluster
+        Move the centre to that point
+</code></pre></div></div>
+
+<p><em>The testing is utilizing only phase 1</em></p>
+
+<h4 id="some-notes-on-k-means">Some notes on k-means</h4>
+
+<ul>
+  <li>
+    <p>K-means is <strong>very susceptible to local minima</strong>. It really depends where the centres are initialized. To tackle this, we randomly initialize the centres in different positions and run the algorithm multiple times. To overcome the problem of overfitting (having a centre for each datapoint) a validation set can be used.</p>
+  </li>
+  <li>
+    <p>K-means and Neural Nets: The cluster centres could represent the neurons of a network in the weight space, where we try to optimise how well each neuron represents the data.</p>
+  </li>
+</ul>
+
+<h2 id="competitive-learning">Competitive learning</h2>
+
+<p>We can then train a neural network with k-means! Have only one layer of competitive neurons with no bias node that will try to compete on which one will be activated. Only one of the neurons will finally activate which will be the one with the highest activation. This method is called winner-takes-all activation.</p>
+
+<p><strong><em>On-line k-means Neural Net</em></strong></p>
+
+<p>First, let’s think about something. We cannot use the actual k-means algorithm to update the weights since we often feed the network with just one input (on-line) instead of the whole dataset and thus we cannot compute the mean.</p>
+
+<p>An abstract approach:</p>
+<ul>
+  <li>Choose k neurons and fully connect the inputs to the neurons</li>
+  <li>Normalise the inputs so that their absolute size is the same</li>
+  <li>Use a linear transfer function (simply the product of the weights and inputs)</li>
+</ul>
+
+<h3 id="vector-quantisation">Vector quantisation</h3>
+
+<p>When we compress data we need to accept that we might have to lose a bit of accuracy. When we have a unique vector that we want to send but want to compress it, we will send the a close representation of it, meaning not all of the datapoints will be able to be reconstructed (some information will be lost). This is called vector quantisation and is what happens with lossy compression.</p>
+
+<p>In order to minimise then the loss of compression we need to find the best prototype vector which is as close as possible to all of our possible inputs.</p>
+
+<h3 id="self-organising-feature-maps-som">Self Organising Feature Maps (SOM)</h3>
+
+<p>The self organising feature map algorithm is the most popular competitive learning algorithm. It demonstrates relative ordering preservations, also known as <strong>topology preservation</strong>. But this isn’t always possible preserve this topology since for a higher dimensionality than 2D, the order cannot be preserved.</p>
+
+<ul>
+  <li>
+    <p><strong>Feature mapping</strong>: the relative position of the neurons in the network is crucial since nearby neurons will correlate to similar input patterns.</p>
+  </li>
+  <li>
+    <p><strong>Neuron grid (not layer!)</strong>: All neurons are arranged in a grid and the connections between them follow the structure of the grid (instead of layers with connections between the layers)</p>
+  </li>
+  <li>
+    <p><strong>Lateral connections</strong>: Connections between neurons within a layer.</p>
+  </li>
+</ul>
+
+<p>As we said, we want that when one neuron fires, its neighboring neurons to be affected. A winning neuron then needs to pull other neurons that are close it, closer to itself in the weight space (positive connections). But also, to repel neurons that are further away (negative connections) and just ignore neurons that are already further away since they represent different features. This leads to the Mexican Hat form of lateral connections.</p>
+
+<ul>
+  <li><strong>Neighbourhood connections</strong>: Start with a large neighbourhood size but reduce it while learning in order to fine tune the parameters. First get a rough ordering and then optimise local regions of the network. The learning rate and the size of the neighbourhood are slowly decreases over each iteration.</li>
+</ul>
+
+<h4 id="the-algorithm-1">The algorithm:</h4>
+
+<p><strong>Phase 1: Initialisation</strong></p>
+
+<ul>
+  <li>
+    <p>Choose k neurons and d dimensions for the map</p>
+  </li>
+  <li>
+    <p>Initialise randomly the weights so that they all have different values</p>
+  </li>
+</ul>
+
+<p>OR</p>
+
+<ul>
+  <li>Set the weight values to increase in the direction of the first d principal components of the dataset (use PCA). Find the two largest directions of variation in the data and initialise the weights so that they increase along these two directions. This will take care of the ordering part of the algorithm before it even begins. If we use this method, then the size of the neighbourhood can be small from the beginning. This method also requires to have the whole dataset at hand (batch mode) and will not work on-line.</li>
+</ul>
+
+<p><strong>Phase 2: Learning</strong></p>
+
+<p><em>For each datapoint</em></p>
+
+<ol>
+  <li>
+    <p>Select the neuron which is closest (minimum euclidean distance between the weights and the input)</p>
+  </li>
+  <li>
+    <p>Update the weight vector of the best-matching neuron</p>
+  </li>
+  <li>
+    <p>Update the weight vector of all other neurons</p>
+  </li>
+  <li>
+    <p>Reduce the learning rate and adjust the neighbourhood function</p>
+  </li>
+</ol>
+
+<p><em>The testing is utilizing only phase 1</em></p>
+
+<p><strong><em>3  steps of initialization:</em></strong></p>
+
+<ul>
+  <li>
+    <p><em>Competition</em>: mapping a continuous input space onto a discrete space of units</p>
+  </li>
+  <li>
+    <p><em>Cooperation</em>: lateral interaction through topographic neighborhood</p>
+  </li>
+  <li>
+    <p><em>Weight adaptation</em></p>
+  </li>
+</ul>
+
+<h4 id="general-notes">General notes</h4>
+
+<ul>
+  <li>
+    <p><strong><em>Topological ordering</em></strong>: First high learning rate and big neighborhood size to find the approximate global ordering</p>
+  </li>
+  <li>
+    <p><strong><em>Convergence</em></strong>: Then small learning rate and small neighborhood size to fine tune local ordering</p>
+  </li>
+  <li>
+    <p><strong><em>Dead units problem</em></strong>:  undesirable units that never get updated in the learning process with a given dataset. In competitive learning if there is a case where some neurons are further away from the data, then there will be specific neurons that get update all the time and others (the ones further away) that are not getting updated as often. This will lead them to constantly have their values reduced, which will then in return make them less likely to win.</p>
+  </li>
+  <li>
+    <p><strong><em>Fixes to the dead units problem</em></strong>:</p>
+  </li>
+  <li>
+    <p>Add noise to data</p>
+  </li>
+  <li>
+    <p>Initialize weight values to data samples</p>
+  </li>
+  <li>
+    <p>Soft Learning / Leaky Learning</p>
+  </li>
+  <li>
+    <p>Learning with conscience</p>
+  </li>
+  <li>
+    <p><strong><em>Boundaries</em></strong>: In some cases we might want to remove the boundaries conditions. This can be done by tying the ends together (1D line -&gt; Circle, 2D rectangle -&gt; torus). The calculations then usually depend on modulo calculations.</p>
+  </li>
+  <li>
+    <p>The size of the SOM needs to be defined beforehand and it will be this (the number of neurons) which will define how precise (fine-grained) the learning is. The correct size is found with trial and error.</p>
+  </li>
+</ul>
+
+<p><em>Too small -&gt; underfitting / too simple / general. Too big -&gt; overfitting</em></p>
+
+<ul>
+  <li>By using local interactions only, we end up with a global ordering (think of flock of birds)</li>
+</ul>
+
+<h3 id="sources">Sources:</h3>
+
+<ol>
+  <li>
+    <p>Lectures 5-6 “Competitive learning, self-organising maps” Slides from Artificial Neural Networks and Deep Architectures DD2437 @ KTH Spring 2019</p>
+  </li>
+  <li>
+    <p>Marsland, Stephen. Machine learning: an algorithmic perspective. Chapman and Hall/CRC, 2011.</p>
+  </li>
+</ol>
+
+    </main>
+
+    <script src="/assets/js/plane.js" defer></script>
+  </body>
+</html>

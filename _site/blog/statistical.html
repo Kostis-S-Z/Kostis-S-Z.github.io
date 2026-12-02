@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Statistical tests cheatsheet · Kostis Saitas Zarkias</title>
+    <meta name="description" content="Senior AI Research Engineer">
+    <link rel="stylesheet" href="/assets/css/style.css">
+  </head>
+  <body class="">
+    <div class="plane" aria-hidden="true">
+      <div class="plane-3d">
+        <svg viewBox="0 0 150 80" xmlns="http://www.w3.org/2000/svg">
+          <!-- paper: one white silhouette, nose at top right -->
+          <path class="w-paper" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+          <!-- folds: nose to each wing root, and the keel's inner edge -->
+          <path class="w-edge" d="M142.2,2 L43.4,46.2 M142.2,2 L55.8,57.1 L50.1,77.4 M55.8,57.1 L69.4,64.4" />
+          <!-- outline -->
+          <path class="w-edge" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+        </svg>
+      </div>
+      <div class="plane-shadow"></div>
+    </div>
+
+    <main class="page">
+      <h1 id="statistical-tests-for-comparing-machine-learning-models">Statistical tests for comparing Machine Learning models</h1>
+
+<p>When making comparisons and conclusions regarding ML / DL models it is important to try to get as much evidence as possible and then perform statistical tests. Below is a cheatsheet I made while trying to find the appropriate test I needed to do depending on the case.</p>
+
+<ul>
+  <li>Classification and I have access to the test predictions —&gt; <strong>Make a contingency table</strong></li>
+</ul>
+
+<p>My label type is:</p>
+<ul>
+  <li>Binary
+<em>Number of classifiers to compare:</em>
+    <ul>
+      <li>Two -&gt; McNemar’s test</li>
+      <li>Three or more -&gt; Cochran’s Q test</li>
+    </ul>
+  </li>
+  <li>
+    <p>Multi-class —&gt; Stuart - Maxwell test</p>
+  </li>
+  <li>Models based on mean performance values (e.g mean test accuracy, average rewards, success rate etc)
+Is your sample size large enough? Do you have insights about the data and your samples?
+    <ul>
+      <li><strong>Parametric methods</strong>: <em>I can assume normal distribution of samples</em>
+<em>Number of models to compare:</em>
+        <ul>
+          <li>Two
+            <ul>
+              <li>Student’s t-test (assuming equal variance) (there is also a version for <em>paired</em> samples)</li>
+              <li>Welch’s t-test (<em>not</em> assuming equal variance)</li>
+            </ul>
+          </li>
+          <li>Three or more
+            <ul>
+              <li>ANOVA (F-test) or ANOVA for <em>paired</em> samples</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li><strong>Non-Parametric</strong>: <em>I cannot assume normal distribution of samples</em>
+<em>Number of models to compare:</em>
+        <ul>
+          <li>Two
+            <ul>
+              <li>Mann-Whitney U test</li>
+              <li>Wilcoxon for <em>paired</em> samples</li>
+            </ul>
+          </li>
+          <li>Three or more
+            <ul>
+              <li>Kruskal-Wallis</li>
+              <li>Friedman for <em>paired</em> samples</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<p>Sources:</p>
+<ol>
+  <li><a href="https://machinelearningmastery.com/statistical-hypothesis-tests-in-python-cheat-sheet/">17 Statistical Hypothesis Tests in Python</a></li>
+  <li><a href="https://machinelearningmastery.com/nonparametric-statistical-significance-tests-in-python/">Nonparametric Statistical Hypothesis Tests in Python</a></li>
+  <li><a href="https://towardsdatascience.com/statistical-tests-for-comparing-machine-learning-and-baseline-performance-4dfc9402e46f">Statistical Tests for Comparing Machine Learning and Baseline Performance</a></li>
+  <li><a href="https://machinelearningmastery.com/statistical-hypothesis-tests/">
+A Gentle Introduction to Statistical Hypothesis Testing
+</a></li>
+</ol>
+
+    </main>
+
+    <script src="/assets/js/plane.js" defer></script>
+  </body>
+</html>

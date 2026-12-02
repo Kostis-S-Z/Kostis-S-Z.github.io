@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NeurIPS 2020 Takeaways · Kostis Saitas Zarkias</title>
+    <meta name="description" content="Senior AI Research Engineer">
+    <link rel="stylesheet" href="/assets/css/style.css">
+  </head>
+  <body class="">
+    <div class="plane" aria-hidden="true">
+      <div class="plane-3d">
+        <svg viewBox="0 0 150 80" xmlns="http://www.w3.org/2000/svg">
+          <!-- paper: one white silhouette, nose at top right -->
+          <path class="w-paper" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+          <!-- folds: nose to each wing root, and the keel's inner edge -->
+          <path class="w-edge" d="M142.2,2 L43.4,46.2 M142.2,2 L55.8,57.1 L50.1,77.4 M55.8,57.1 L69.4,64.4" />
+          <!-- outline -->
+          <path class="w-edge" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+        </svg>
+      </div>
+      <div class="plane-shadow"></div>
+    </div>
+
+    <main class="page">
+      <h2 id="some-brief-notes-on-neurips-2020">Some brief notes on NeurIPS 2020</h2>
+
+<h3 id="topics">Topics:</h3>
+
+<ul>
+  <li><a href="#fairness">Fairness</a></li>
+  <li><a href="#privacy">Privacy</a></li>
+  <li><a href="#meta-learning">Meta-Learning</a></li>
+  <li><a href="#pre-registration-model">The Pre-registration model for ML publications</a></li>
+  <li><a href="#miscellaneous">Miscellaneous</a></li>
+</ul>
+
+<!-- Fairness -->
+<h2 id="fairness">Fairness</h2>
+
+<h3 id="investigating-anti-muslim-bias-in-gpt-3-through-words-images--stories"><a href="https://neurips.cc/virtual/2020/protected/affinity_workshop_19591.html">Investigating Anti-Muslim Bias in GPT-3 through Words, Images, &amp; Stories</a></h3>
+
+<ul>
+  <li>GPT-3 is incredibly biased against Muslims, but other groups as well. It is not always easy to identify to <em>which</em> groups or <em>how</em> a model is biased. What if we try to put humans to try and break language models BEFORE production?</li>
+</ul>
+
+<h3 id="scikit-learn-and-fairness-tools-and-challenges--slides"><a href="https://slideslive.com/38942315/scikitlearn-and-fairness-tools-and-challenges">scikit-learn and fairness, tools and challenges</a> | <em><a href="https://github.com/adrinjalali/talks/blob/master/sklearn-fairness-neurips2020/presentation.ipynb">slides</a></em></h3>
+
+<ul>
+  <li>
+    <p>Fairness can be defined in many ways, meaning that you can find a definition of fairness for which your ML model will be fair.</p>
+  </li>
+  <li>
+    <p>It is expected that there is a fairness vs performance (accuracy) trade-off for your model. This needs to be crystal clear to your stakeholders. You want to be fair? You need to accept a risk of worse performance (and thus less profit).</p>
+  </li>
+  <li>
+    <p>Removing an attribute (e.g gender) from the data does not mean that the model will be more fair. It might be more fair or more biased. This is not the solution.</p>
+  </li>
+  <li>
+    <p>Adding constraints to the classification as meta-estimators to certain attributes can help. Adding a constraint does not mean “use less this attribute”, it could be the opposite “use more this attribute to make sure it used in a fair way”</p>
+  </li>
+  <li>
+    <p>Tools: <a href="https://fairlearn.github.io/">fairlearn</a> (based on scikit) &amp; <a href="https://github.com/Trusted-AI/AIF360">aif360</a> (big entry barrier that you need to have a ai360 object dataset)</p>
+  </li>
+</ul>
+
+<p>All in all, we can summarize with the amazing quote: “Trash in, trash out”.
+Trying to fix the world seems pointless. But if you just give up, then you only let people who don’t care about fixing the world, to lead the world and this technology. Just trying your best, even with little hope in sight, can make a difference.</p>
+
+<h4 id="also-interesting-fairness-explainability-and-privacy-in-aiml-systems">Also interesting: <a href="https://slideslive.com/38942295/fairness-explainability-and-privacy-in-aiml-systems">Fairness, Explainability, and Privacy in AI/ML Systems</a></h4>
+
+<!-- Privacy -->
+<h2 id="privacy">Privacy</h2>
+
+<p><em>Mostly based from the <a href="https://neurips.cc/virtual/2020/protected/workshop_16150.html">PPML Workshop</a></em></p>
+
+<h3 id="the-elephant-in-the-room-the-problems-that-privacy-preserving-ml-cant-solve-"><a href="https://slideslive.com/38938421/the-elephant-in-the-room-the-problems-that-privacypreserving-ml-can-t-solve">The Elephant in the Room: The Problems that Privacy-Preserving ML Can´t Solve </a></h3>
+
+<ul>
+  <li>Great talk about really hard challenges that might be even above ML. For example, data ownership (a selfie I took with other people on the background is it my, theirs or our data? My genomic data also includes data about my relatives).</li>
+</ul>
+
+<h3 id="federated-learning-tutorial"><a href="https://slideslive.com/38935813/federated-learning-tutorial">Federated Learning Tutorial</a></h3>
+
+<ul>
+  <li>A <strong>long</strong> but great introduction into federated learning and current challenges!</li>
+</ul>
+
+<h3 id="also-interesting">Also interesting:</h3>
+<ul>
+  <li>
+    <p><a href="https://slideslive.com/38943022/opacus-differential-privacy-on-pytorch">OPACUS: Differential Privacy On Pytorch </a></p>
+  </li>
+  <li>
+    <p><a href="https://slideslive.com/38942327/building-ai-with-security-and-privacy-in-mind">Building AI with Security and Privacy in mind </a></p>
+  </li>
+  <li>
+    <p><a href="https://slideslive.com/38940955/poseidon-privacypreserving-federated-neural-network-learning">POSEIDON: Privacy-Preserving Federated Neural Network Learning </a></p>
+  </li>
+  <li>
+    <p><a href="https://slideslive.com/38938420/privacy-mirages-in-machine-learning">Privacy mirages in Machine learning </a></p>
+  </li>
+</ul>
+
+<!-- Meta-Learning -->
+<h2 id="meta-learning">Meta-Learning</h2>
+
+<p><em>Mostly from <a href="https://neurips.cc/virtual/2020/protected/workshop_16141.html">Meta-Learning Workshop</a></em></p>
+
+<h3 id="representations-and-objectives-by-tim-hospedales"><a href="https://slideslive.com/38943460/introduction-for-invited-speaker-tim-hospedales">Representations and Objectives by Tim Hospedales</a></h3>
+
+<ul>
+  <li>
+    <p>A different but very valuable and insightful view of meta-learning. Basically a talk of their latest survey with more details and intuitive explanations. For example about MAML:</p>
+
+    <ul>
+      <li>The Meta-representation or “What” (Search space) of MAML is the weight initialization.</li>
+      <li>The Meta-Optimizer or “How” (Search algorithm) of MAML is the SGD.</li>
+      <li>The Meta-Objective or “Why?” (Search Objective) of MAML is decreasing validation loss on a few-shot learning task.</li>
+    </ul>
+  </li>
+  <li>
+    <p>Inductive bias = A learner’s policy for generalizing beyond seen instances.</p>
+  </li>
+  <li>
+    <p>Learning to learn can be seen as a search for the ideal inductive bias for the current task of the distribution</p>
+  </li>
+  <li>
+    <p><em>Meta-continual learning</em>: The goal is to do continual learning, and we use meta-learning to help us discover a good continual learning algorithm. For example by learning a good weight consolidation or rehearsal strategy. Here meta-learning simply replaces manual design of CL algorithms.</p>
+  </li>
+  <li>
+    <p><em>Continual meta-learning</em>: The goal is something else (e.g., supervised few-shot, many-shot learning), and we want to meta-learn such an algorithm. But the family of tasks that we have to learn from arrives in a continual stream. So now we need to do vanilla meta-learning but meeting the CL criteria (e.g., our learner doesn’t forget how to learn a task that it hasn’t seen for a while).</p>
+  </li>
+</ul>
+
+<h3 id="meta-learning-neural-architectures-initial-weights-hyperparameters-and-algorithm-components"><a href="https://slideslive.com/38938210/metalearning-neural-architectures-initial-weights-hyperparameters-and-algorithm-components">Meta-Learning Neural Architectures, Initial Weights, Hyperparameters, and Algorithm Components</a></h3>
+
+<ul>
+  <li>
+    <p>A great intuitive introduction to the field with a bit of history step-by-step.</p>
+  </li>
+  <li>
+    <p>SEARL: Online AutoML for RL</p>
+  </li>
+  <li>
+    <p>A brief account of meta-Learning for Bayesian Optimization, Algorithmic Configuration, Algorithmic Selection, Dynamic Algorithmic Selection</p>
+  </li>
+</ul>
+
+<h2 id="pre-registration-model">Pre-registration model</h2>
+
+<p>A lot of food for thought in this workshop regarding conducting ML research, and quite concerning… (More info: <a href="https://neurips.cc/virtual/2020/protected/workshop_16158.html">Pre-registration model</a>).</p>
+
+<h3 id="where-is-machine-learning-going"><a href="https://slideslive.com/38938273/where-is-machine-learning-going">Where is Machine Learning Going?</a></h3>
+
+<ul>
+  <li>
+    <p>How are we going to deal with flag planting (a trend of submitting a paper on arXiv two weeks before deadline)</p>
+  </li>
+  <li>
+    <p>We are becoming a “fast food” type of science.</p>
+  </li>
+</ul>
+
+<h3 id="must-see">Must see:</h3>
+<ul>
+  <li>
+    <p><a href="https://slideslive.com/38938274/incentives-for-researchers">Incentives for Researchers</a></p>
+  </li>
+  <li>
+    <p><a href="https://slideslive.com/38938275/can-preregistration-lead-to-better-reproducibility-in-ml-research">Can pre-registration lead to better reproducibility in ML research?</a></p>
+  </li>
+  <li>
+    <p><a href="https://slideslive.com/38938270/the-turing-way-transparent-research-through-the-scientific-lifecycle">The Turing Way: Transparent research through the scientific lifecycle </a></p>
+  </li>
+</ul>
+
+<h2 id="miscellaneous">Miscellaneous</h2>
+
+<h3 id="you-cant-escape-hyperparameters-and-latent-variables-machine-learning-as-a-software-engineering-enterprise"><a href="https://nips.cc/virtual/2020/public/invited_16166.html">You Can’t Escape Hyperparameters and Latent Variables: Machine Learning as a Software Engineering Enterprise</a></h3>
+
+<ul>
+  <li>Probably the most fun “talk” (more like a small film) but also quite important</li>
+</ul>
+
+<h3 id="few-lessons-learned-by-samy-bengio"><a href="https://slideslive.com/38940961/a-few-lessons-learned">Few Lessons Learned by Samy Bengio</a></h3>
+
+<ul>
+  <li>
+    <p>Don’t plan your whole life ahead. It’s good to explore and make mistakes.</p>
+  </li>
+  <li>
+    <p>Taking risks is part of the job. Dont ignore a topic because it’s not too trendy.</p>
+  </li>
+  <li>
+    <p>Try to open source your code. It’s worth the effort.</p>
+  </li>
+  <li>
+    <p>There are different ways you can impact society. Publishing, advocating, coding…</p>
+  </li>
+</ul>
+
+<h3 id="a-road-towards-the-chain-rule-by-oriol-vinyals"><a href="https://slideslive.com/38942438/a-road-towards-the-chain-rule">A Road towards the Chain Rule by Oriol Vinyals</a></h3>
+
+<ul>
+  <li>
+    <p>When judging other people keep in mind you judge by their success not their failures. Everyone fails all the time. Failures can be motivating and important. Do not ignore failures.</p>
+  </li>
+  <li>
+    <p>Living abroad and getting exposed to a wider and more diverse network is important.</p>
+  </li>
+  <li>
+    <p>Networking with friends and colleagues is more important than a “good” CV.</p>
+  </li>
+</ul>
+
+<h3 id="the-real-ai-revolution-by-chris-bishop"><a href="https://neurips.cc/virtual/2020/protected/invited_16165.html">The Real AI Revolution by Chris Bishop</a></h3>
+
+<p>Distinction between types of researchers.</p>
+<ul>
+  <li>Basic / Academic: “Want to unlock the world” (e.g Marie Curie)</li>
+  <li>Applied / Industry: “Want to run a successful business” (e.g Thomas Edison)</li>
+  <li>Hybrid: Initial goal is practical, an application but the method used is based on academic research about the world (Bishop classifies himself here)</li>
+</ul>
+
+<h3 id="where-neuroscience-meets-ai"><a href="">Where Neuroscience meets AI</a></h3>
+
+<ul>
+  <li>Interesting introduction to cool stuff /facts about neuroscience. Does not go too deep or too technical or into Deep Learning.</li>
+</ul>
+
+<h3 id="practical-uncertainty-estimation-and-out-of-distribution-robustness"><a href="https://slideslive.com/38935801/practical-uncertainty-estimation-outofdistribution-robustness-in-deep-learning">Practical Uncertainty Estimation and Out-of-Distribution Robustness</a></h3>
+
+<ul>
+  <li>Datashift affects both model accuracy and certainty quality (uncertainty degrades over the shift).</li>
+</ul>
+
+<h3 id="something-has-been-ruined-forever--from-the-queer-in-ai-workshop"><a href="https://slideslive.com/38943020/something-has-been-ruined-forever">Something Has Been Ruined Forever  from the Queer in AI workshop</a></h3>
+
+<ul>
+  <li>An interesting talk, quite different than all the others. Not technical and more poetic / philosophical, about a topic that is rarely being discussed in ML.</li>
+</ul>
+
+    </main>
+
+    <script src="/assets/js/plane.js" defer></script>
+  </body>
+</html>

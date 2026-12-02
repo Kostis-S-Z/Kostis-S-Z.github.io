@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Another kind of Neural Networks: RBF · Kostis Saitas Zarkias</title>
+    <meta name="description" content="Senior AI Research Engineer">
+    <link rel="stylesheet" href="/assets/css/style.css">
+  </head>
+  <body class="">
+    <div class="plane" aria-hidden="true">
+      <div class="plane-3d">
+        <svg viewBox="0 0 150 80" xmlns="http://www.w3.org/2000/svg">
+          <!-- paper: one white silhouette, nose at top right -->
+          <path class="w-paper" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+          <!-- folds: nose to each wing root, and the keel's inner edge -->
+          <path class="w-edge" d="M142.2,2 L43.4,46.2 M142.2,2 L55.8,57.1 L50.1,77.4 M55.8,57.1 L69.4,64.4" />
+          <!-- outline -->
+          <path class="w-edge" d="M142.2,2 L8,32.2 L43.4,46.2 L50.1,77.4 L69.4,64.4 L96.4,78.4 Z" />
+        </svg>
+      </div>
+      <div class="plane-shadow"></div>
+    </div>
+
+    <main class="page">
+      <div style="text-align: right"> <i> Analysis Scale: 3 </i> </div>
+
+<h2 id="motivation-for-rbf"><em>Motivation for RBF</em></h2>
+
+<p>In the Multi-Layer Perceptron the activity in the hidden layer is distributed over multiple neurons. Instead we can follow another approach where each neuron is responsible to a particular part of the input space (<strong><em>local neurons</em></strong>). It is based on the idea that if the inputs are similar, then the responses of the local neurons to those inputs will also be similar. Inputs that are close together should generate the same output.</p>
+
+<p><em>Inspiration from Receptive Fields</em>: Imagine that the weight space and the input space are in the same dimensions and the locations of the nodes can be adjusted by changing the values of the weights. In that space, it doesn’t matter where a point is with regard to a node, it just matters how far away from it is. The important thing about these nodes, is the radius of their circle (<strong><em>radial functions</em></strong>). This means they only depend on the two-norm  / x_i - x / _2 which is the Euclidean distance between the point and the centre of the circle. Another thing we need to define is the drop-off when moving away from the center. In order to make it decrease smoothly we can use a differentiable mathematical function that decreases symmetrically (radially). The most common one is the Gaussian, which is defined by a μ and a σ. Selecting a good width (σ) of a node is crucial. Make it to big and it activates on every input, make it to small and it will overfit to only one stimulus. That is why there is a specific function, called indicator or delta function, which does precisely that for us.</p>
+
+<p><strong><em>Radial Basis Function (RBF) Network</em></strong>: A set of nodes (a different name for neuron in this context) that represent radial bases in the weight space. These nodes are also called centres since they have their own circle around them (Gaussian). A RBF network consists of:</p>
+
+<ul>
+  <li>the input layer (the input vector)</li>
+  <li>the “hidden layer”, which is a set of RBF nodes with Gaussian activations</li>
+  <li>the output layer, which can just be a simple Perceptron Layer and takes as input the non-linear output of the hidden layer.</li>
+</ul>
+
+<p><em><strong>Note</strong>: The RBF layer in the network doesn’t have a bias term but the output layer does! This is in case none of the RBF nodes fire.</em></p>
+
+<p>The purpose of the RBF nodes is to find a non-linear representation of the inputs.
+The purpose of the output nodes is to find a linear combination of the hidden nodes in order to do classification.</p>
+
+<h3 id="training-a-rbf-network-a-hybrid-algorithm">Training a RBF Network (<em>A Hybrid Algorithm!</em>):</h3>
+
+<h4 id="part-1-position-rbf-nodes">Part 1: Position RBF nodes</h4>
+
+<p>For a RBF Network we need to make sure that the training data provide a good representation of the whole dataset (and are not randomly picked).
+So we need to initialize the position of the nodes so that they are representative of a typical input. This can be done efficiently using <strong>unsupervised learning</strong> methods. The most common one for RBFs is the <strong><em>k-means</em></strong> algorithm. But we can also use <strong><em>Kohonen Feature Maps (SOM)</em></strong> or <strong><em>Vector Quantization (VQ)</em></strong> or <strong><em>Gaussian Mixture Models (using EM)</em></strong></p>
+
+<h4 id="part-2-train-the-output-layer">Part 2: Train the output layer</h4>
+
+<p>Use the activation of those nodes to train the output. There are two ways to do that.</p>
+
+<ol>
+  <li>A simple but slow way is to train the same way as in a Perceptron. This requires iterations to fine tune the weights of the output nodes.</li>
+</ol>
+
+<p><strong><em>OR</em></strong></p>
+
+<ol>
+  <li>A bit more complex but instant method (meaning no iterations at all!) is using the pseudo-inverse. When we want to train the RBF layer we can define a matrix G as the the activation of all the hidden nodes for each input (e.g G_ij activation of RBF node j for input i). Then the output of the network will be y = GW, where W is the weight matrix. The goal is that y = t (meaning our outputs are the same as our targets). To find the values of the weight matrix then, we use this equation t = GW =&gt; W = G^(-1) t with the only unknown parameter to be the weights. So we would need to calculate the matrix inverse of G. But since the number of nodes is not the same as the number on inputs (we said we don’t want that due to a high risk of overfitting) the matrix is not square. To bypass this we can use the pseudo-inverse G+ version of this matrix.</li>
+</ol>
+
+<h4 id="selecting-a-right-width-σ-for-the-nodes">Selecting a right width (σ) for the nodes.</h4>
+
+<p>This is a crucial part when working with RBF networks and there a few ways we can go about it.</p>
+
+<ol>
+  <li>
+    <p>Select the same width for all the nodes and test different values on a validation set and then pick the best one</p>
+  </li>
+  <li>
+    <p>If we have many nodes that will cover the whole space then the width can be set as the maximum distance between the location of the hidden nodes and their number, meaning σ = d / sqr(2M), during training with k-means</p>
+  </li>
+  <li>
+    <p>In order to deal with the problem of outliers (having an input that is so far away that none of the nodes are being activated) we can use normalised Gaussians which basically means that the closest node will fire even if the input is very far away.</p>
+  </li>
+</ol>
+
+<p><em>The term hybrid indicates that it combines supervised and unsupervised learning.</em></p>
+
+<h3 id="rbf-and-regression-using-a-rbf-network-to-interpolate--infer-values-of-a-function">RBF and Regression: Using a RBF Network to interpolate / infer values of a function.</h3>
+
+<p>Instead of having multiple nodes contributing to the output for a specific input we can simplify the problem. We can space out the nodes so that they do not overlap and are just placed next to each other (in order to have a continuous function the nodes must have no empty space between them). Then for each input we will only consider one RBF node and will instead return the average value within its patch. These RBF functions then are called splines and can be much more complex than just linear. The most common is the cubic spline (x^3).</p>
+
+<h3 id="general-notes-for-rbf">General notes for RBF:</h3>
+
+<ul>
+  <li>
+    <p>RBF Networks always have only one layer of non-linear neurons</p>
+  </li>
+  <li>
+    <p>Using the same number of nodes in the hidden layer as the training inputs is not a good idea since it can easily lead to overfitting.</p>
+  </li>
+  <li>
+    <p>With the increase of dimensions the need for more nodes to effectively cover the input space increases drastically (curse of dimensionality). This might mean that a RBF Network could work exceptionally well on a problem with a low number of dimensions but would start to fail when the number of dimensions grew (whereas a Deep Learning approach might be more robust for this problem)</p>
+  </li>
+  <li>
+    <p>Overfitting can be a serious problem. To deal with it when using splines we can add regularisation. This will then lead to smoothing splines</p>
+  </li>
+  <li>
+    <p>In higher dimensions we could take a set of basis functions for each coordinate independently and then combine them in all possible combinations, this method is called tensor product basis. It works well on 2D and 3D but it suffers a lot with more dimensions (exponential cost?)</p>
+  </li>
+</ul>
+
+<h3 id="rbf-vs-mlp">RBF vs MLP:</h3>
+
+<ul>
+  <li>
+    <p>Neurons in MLP rely on weighted sums of inputs</p>
+  </li>
+  <li>
+    <p>Neurons in RBF rely on distance</p>
+  </li>
+  <li>
+    <p>In MLP many hidden neurons contribute to the output</p>
+  </li>
+  <li>
+    <p>In RBF very few local neurons are activated for an input (very sparse)</p>
+  </li>
+  <li>
+    <p>In MLP all parameters are trained in the same time</p>
+  </li>
+  <li>
+    <p>In RBF it is a two-phase algorithm</p>
+  </li>
+  <li>
+    <p>MLPs rely on complex architecture</p>
+  </li>
+  <li>
+    <p>RBFs have just one layer</p>
+  </li>
+  <li>
+    <p>The weights in RBF represent centers of gaussian distributions in the input space</p>
+  </li>
+  <li>
+    <p>The activation of RBF neurons depend on distance whereas in MLP depend on inner product. These two firing rules are related.</p>
+  </li>
+  <li>
+    <p>We could also train a RBF Network with back-prop but this is too costly and we don’t need to calculate gradients.</p>
+  </li>
+  <li>
+    <p>Both RBF and MLP are universal approximators for supervised learning.</p>
+  </li>
+</ul>
+
+<h3 id="sources">Sources:</h3>
+
+<ol>
+  <li>
+    <p>Lecture 5 “Radial basis function networks and introduction to competitive learning” Slides from Artificial Neural Networks and Deep Architectures DD2437 @ KTH Spring 2019</p>
+  </li>
+  <li>
+    <p>Marsland, Stephen. Machine learning: an algorithmic perspective. Chapman and Hall/CRC, 2011.</p>
+  </li>
+  <li>
+    <p>A nice tutorial on RBFs: <a href="http://mccormickml.com/2013/08/15/radial-basis-function-network-rbfn-tutorial/">http://mccormickml.com/2013/08/15/radial-basis-function-network-rbfn-tutorial/</a></p>
+  </li>
+</ol>
+
+    </main>
+
+    <script src="/assets/js/plane.js" defer></script>
+  </body>
+</html>
