@@ -1,9 +1,8 @@
-theme: jekyll-theme-hacker
-title: Kostis-S-Z.github.io
-description:  <a href="https://kostis-s-z.github.io/projects">Projects</a>  | <a href="https://kostis-s-z.github.io/blog">Blog</a>  | <a href="https://kostis-s-z.github.io/">About</a>
+title: Kostis Saitas Zarkias
+description: Senior AI Research Engineer
 baseurl: ""
 url: https://kostis-s-z.github.io
 github_username: Kostis-S-Z
 
-include: ['_pages', '_posts', '_layout']
-exclude: ['files'] # ['_includes']
+include: ['_pages']
+exclude: ['files', 'kostis.md']
